@@ -59,6 +59,8 @@ class Admin {
 		add_action( 'admin_enqueue_scripts', array( $this, 'register_internal_page' ) );
 		add_filter( 'themeisle_sdk_blackfriday_data', array( $this, 'add_black_friday_data' ) );
 		add_filter( 'non_profit_fse_ai_connect_metadata', array( $this, 'get_ai_connect_metadata' ) );
+		add_filter( 'non_profit_fse_support_hub_metadata', array( $this, 'get_support_hub_metadata' ) );
+		add_action( 'admin_print_footer_scripts', array( $this, 'hide_support_hub_launcher' ), 1 );
 	}
 
 	/**
@@ -334,6 +336,26 @@ class Admin {
 	}
 
 	/**
+	 * Metadata for the Themeisle SDK Support Hub: the footer links shown in the Help form.
+	 *
+	 * Non-Profit FSE is a free theme with no Pro tier, so is_pro is always false.
+	 *
+	 * @return array{is_pro: bool, links: array<int, array{icon: string, text: string, url: string}>}
+	 */
+	public function get_support_hub_metadata() {
+		return array(
+			'is_pro' => false,
+			'links'  => array(
+				array(
+					'icon' => 'groups',
+					'text' => __( 'Community Forum', 'non-profit-fse' ),
+					'url'  => 'https://wordpress.org/support/theme/non-profit-fse/',
+				),
+			),
+		);
+	}
+
+	/**
 	 * Register internal pages.
 	 *
 	 * @return void
@@ -346,5 +368,24 @@ class Admin {
 		}
 		
 		do_action( 'themeisle_internal_page', NON_PROFIT_FSE_PRODUCT_SLUG, $screen->id );
+	}
+
+	/**
+	 * Hide the Support Hub Help button on the Dashboard and Themes screens.
+	 *
+	 * The theme fires themeisle_internal_page there for its survey and AI Connect notice, which also
+	 * makes the SDK show its Help button. Those are core WordPress screens, not the theme's own, so the
+	 * SDK script that draws the button is dropped there. The theme-switch feedback still offers to
+	 * contact support. The handle is the one the SDK registers for the Support Hub.
+	 *
+	 * @return void
+	 */
+	public function hide_support_hub_launcher() {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || ! in_array( $screen->id, array( 'dashboard', 'themes' ), true ) ) {
+			return;
+		}
+		wp_dequeue_script( 'themeisle-sdk-support-hub' );
+		wp_dequeue_style( 'themeisle-sdk-support-hub' );
 	}
 }
