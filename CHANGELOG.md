@@ -1,3 +1,7 @@
+##### [Version 1.0.6](https://github.com/Codeinwp/non-profit-fse/compare/v1.0.5...v1.0.6) (2026-12-17)
+
+- Updated dependencies
+
 ##### [Version 1.0.5](https://github.com/Codeinwp/non-profit-fse/compare/v1.0.4...v1.0.5) (2026-11-16)
 
 - Enhanced security
